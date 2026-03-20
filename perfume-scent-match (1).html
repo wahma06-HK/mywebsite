@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StarSign Scent Match</title>
+  <style>
+    :root {
+      --text-xs:   clamp(0.75rem,  0.7rem  + 0.25vw, 0.875rem);
+      --text-sm:   clamp(0.875rem, 0.8rem  + 0.35vw, 1rem);
+      --text-base: clamp(1rem,     0.95rem + 0.25vw, 1.125rem);
+      --text-lg:   clamp(1.125rem, 1rem    + 0.75vw, 1.5rem);
+      --text-xl:   clamp(1.5rem,   1.2rem  + 1.25vw, 2.25rem);
+      --text-2xl:  clamp(2rem,     1.2rem  + 2.5vw,  3.5rem);
+
+      --space-1:  0.25rem;
+      --space-2:  0.5rem;
+      --space-3:  0.75rem;
+      --space-4:  1rem;
+      --space-5:  1.25rem;
+      --space-6:  1.5rem;
+      --space-8:  2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+
+      --radius-sm: 0.375rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1.25rem;
+
+      --color-bg: #fdf5f7;
+      --color-surface: #fff7fa;
+      --color-surface-strong: #fbe9f0;
+      --color-accent: #d94884;
+      --color-accent-soft: #f6c9da;
+      --color-text: #3b2734;
+      --color-text-muted: #7d5f70;
+      --color-border-subtle: rgba(217, 72, 132, 0.18);
+      --shadow-soft: 0 18px 45px rgba(0,0,0,0.07);
+      --shadow-subtle: 0 10px 30px rgba(0,0,0,0.04);
+      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      --content-width: min(100% - 2.5rem, 1040px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at top left, #ffe5f0 0, #fdf5f7 40%, #fdf5f7 100%);
+      color: var(--color-text);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: var(--space-6) var(--space-3) var(--space-8);
+    }
+
+    .app-shell {
+      width: var(--content-width);
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 1.75rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(18px);
+      padding: var(--space-6) var(--space-5) var(--space-8);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top right, rgba(249, 187, 220, 0.55), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(247, 214, 222, 0.7), transparent 55%);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .app-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top center, rgba(255, 255, 255, 0.85), transparent 60%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: conic-gradient(from 200deg, #fbd9e7, #fef4f7, #f4c1d7, #fbd9e7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 25px rgba(217, 72, 132, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo::after {
+      content: "";
+      position: absolute;
+      inset: 26%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 10%, rgba(255,255,255,0.9), transparent 60%);
+      mix-blend-mode: screen;
+    }
+
+    .logo-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px 999px 999px 0;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-bottom-width: 3px;
+      transform: rotate(-28deg) translateY(1px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-family: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+      font-size: var(--text-lg);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text);
+    }
+
+    .brand-subtitle {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--color-text-muted);
+    }
+
+    .campaign-tag {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(249, 187, 220, 0.8);
+      font-size: var(--text-xs);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .hero {
+      margin-bottom: var(--space-6);
+    }
+
+    .eyebrow {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+    }
+
+    .hero-title {
+      font-family: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+      font-size: var(--text-2xl);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      margin-bottom: var(--space-3);
+    }
+
+    .hero-highlight {
+      background: linear-gradient(120deg, #d94884, #f08ea6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-copy {
+      max-width: 40rem;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .hero-copy strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: flex-start;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(255,250,252,0.98));
+      border-radius: 1.5rem;
+      padding: var(--space-5);
+      box-shadow: var(--shadow-subtle);
+      border: 1px solid rgba(255,255,255,0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top left, rgba(246, 204, 219, 0.6), transparent 55%);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 0.36;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .card-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-text-muted);
+    }
+
+    .optional-label {
+      font-weight: normal;
+      color: var(--color-text-muted);
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    @media (min-width: 720px) {
+      .field-row {
+        flex-direction: row;
+      }
+      .field-row .field-group {
+        flex: 1;
+      }
+    }
+
+    input, select {
+      padding: 0.7rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-subtle);
+      background: rgba(255,255,255,0.96);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    input::placeholder {
+      color: rgba(123, 90, 105, 0.6);
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(217, 72, 132, 0.6);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 4px rgba(217, 72, 132, 0.19);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 2.5rem;
+      background-image: linear-gradient(45deg, transparent 50%, rgba(123, 90, 105, 0.8) 50%),
+                        linear-gradient(135deg, rgba(123, 90, 105, 0.8) 50%, transparent 50%);
+      background-position: calc(100% - 1.2rem) 1.1rem, calc(100% - 0.8rem) 1.1rem;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    .required-indicator {
+      color: var(--color-accent);
+      margin-left: 0.2rem;
+    }
+
+    .helper-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-1);
+    }
+
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.6rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: var(--text-sm);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #d94884, #f88fae);
+      color: #fff;
+      box-shadow: 0 16px 30px rgba(217, 72, 132, 0.35);
+      transform: translateY(0);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .primary-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 36px rgba(217, 72, 132, 0.4);
+      filter: brightness(1.02);
+    }
+
+    .primary-button:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 18px rgba(217, 72, 132, 0.3);
+      filter: brightness(0.98);
+    }
+
+    .primary-button:disabled {
+      opacity: 0.65;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .button-icon {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .status-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px dashed rgba(217, 72, 132, 0.4);
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #fff, #d94884);
+      box-shadow: 0 0 0 1px rgba(217, 72, 132, 0.4);
+    }
+
+    .result-card {
+      background: radial-gradient(circle at top, #fdf2f7, #fbe6f0);
+      border-radius: 1.5rem;
+      padding: var(--space-5);
+      box-shadow: var(--shadow-subtle);
+      border: 1px solid rgba(255,255,255,0.9);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.95), transparent 60%);
+      inset-inline-end: -40px;
+      inset-block-start: -60px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .result-card::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      border: 1px solid rgba(217,72,132,0.3);
+      inset-inline-end: -20px;
+      inset-block-start: 0;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .result-labels {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .result-tag {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-text-muted);
+    }
+
+    .result-heading {
+      font-family: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+      font-size: var(--text-xl);
+      line-height: 1.15;
+    }
+
+    .bottle {
+      width: 56px;
+      height: 90px;
+      border-radius: 20px;
+      background: linear-gradient(170deg, rgba(255,255,255,0.95), rgba(253, 211, 224, 0.98));
+      box-shadow: 0 12px 32px rgba(217, 72, 132, 0.36);
+      border: 1px solid rgba(255,255,255,0.86);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 13px;
+      flex-shrink: 0;
+    }
+
+    .bottle::before {
+      content: "";
+      position: absolute;
+      width: 42px;
+      height: 14px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(251, 219, 230, 0.96));
+      border-radius: 999px;
+      inset-block-start: 8px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 4px 9px rgba(217,72,132,0.18);
+    }
+
+    .bottle::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 14px;
+      border-radius: 6px;
+      inset-block-start: -8px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(254, 213, 226, 0.96));
+      box-shadow: 0 8px 12px rgba(217,72,132,0.3);
+    }
+
+    .bottle-label {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(217,72,132,0.45);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-text);
+    }
+
+    .result-body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .result-description {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .result-meta-label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .result-meta-line {
+      font-size: var(--text-xs);
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      border: 1px dashed rgba(217,72,132,0.36);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-text-muted);
+    }
+
+    .meta-pill-label {
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .error-text {
+      color: #b3261e;
+      font-size: var(--text-xs);
+      margin-top: 0.2rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .submissions-panel {
+      margin-top: var(--space-6);
+      border-radius: 1.25rem;
+      border: 1px dashed rgba(217,72,132,0.3);
+      background: rgba(255,255,255,0.7);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .submissions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .submissions-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .chip-button {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(217,72,132,0.4);
+      background: rgba(252, 235, 243, 0.9);
+      font-size: var(--text-xs);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      color: var(--color-text);
+    }
+
+    .chip-button:hover {
+      background: rgba(250, 225, 239, 1);
+    }
+
+    .chip-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(217,72,132,0.6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .submissions-table-wrapper {
+      max-height: 220px;
+      overflow: auto;
+      padding-top: 0.3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+      min-width: 460px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 249, 252, 0.95);
+      backdrop-filter: blur(12px);
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(217,72,132,0.16);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    th {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.65rem;
+      color: var(--color-text-muted);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) td {
+      background-color: rgba(255,255,255,0.7);
+    }
+
+    .empty-state-row td {
+      text-align: center;
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(217,72,132,0.4);
+      background: rgba(253, 238, 246, 0.9);
+      font-size: 0.65rem;
+    }
+
+    .timestamp {
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: var(--space-4) var(--space-3) var(--space-6);
+      }
+      .app-shell {
+        padding: var(--space-4) var(--space-4) var(--space-7);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .campaign-tag {
+        align-self: flex-start;
+      }
+      .layout {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .result-card {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        border-radius: 1.25rem;
+      }
+      .hero-title {
+        font-size: 1.85rem;
+      }
+      .result-card {
+        padding: var(--space-4);
+      }
+      .card {
+        padding: var(--space-4);
+      }
+      table {
+        min-width: 600px;
+      }
+      .submissions-table-wrapper {
+        max-height: 180px;
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="app-shell" aria-label="StarSign Scent Match">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <div class="logo-mark"></div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">StarSign Scent Match</div>
+          <div class="brand-subtitle">Limited Valentine Edition</div>
+        </div>
+      </div>
+      <div class="campaign-tag">Valentine's Fragrance Experience</div>
+    </header>
+
+    <section class="hero" aria-label="Campaign introduction">
+      <div class="eyebrow">For you & your favourite person</div>
+      <h1 class="hero-title">
+        Find the <span class="hero-highlight">perfume written in the stars</span> for your birthday.
+      </h1>
+      <p class="hero-copy">
+        Share your birthday and scent mood to discover a <strong>signature fragrance</strong> curated for your star sign.
+        Perfect for a <strong>Valentine's moment</strong>, a quiet indulgence, or a gift that feels made-to-measure.
+      </p>
+    </section>
+
+    <section class="layout" aria-label="Scent matching experience">
+      <section class="card" aria-label="Perfume match form">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Step 1</div>
+            <h2 class="card-title">Tell us about you</h2>
+          </div>
+          <div class="status-badge" aria-hidden="true">
+            <span class="dot"></span>
+            Live preview
+          </div>
+        </div>
+
+        <form id="scent-form" novalidate>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="fullName">Full name <span class="optional-label">(optional)</span></label>
+              <input type="text" id="fullName" name="fullName" placeholder="e.g. Alex Chan" autocomplete="name" />
+            </div>
+            <div class="field-group">
+              <label for="email">Email <span class="optional-label">(optional)</span></label>
+              <input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="birthday">Birthday <span class="required-indicator">*</span></label>
+              <input type="date" id="birthday" name="birthday" required />
+              <p class="helper-text">We'll match your month to a curated signature scent.</p>
+              <p id="birthday-error" class="error-text hidden">Please enter your birthday to continue.</p>
+            </div>
+            <div class="field-group">
+              <label for="preference">Scent preference <span class="optional-label">(optional)</span></label>
+              <select id="preference" name="preference">
+                <option value="">No preference</option>
+                <option value="Floral">Floral</option>
+                <option value="Citrus/Fresh">Citrus / Fresh</option>
+                <option value="Woody">Woody</option>
+                <option value="Sweet/Gourmand">Sweet / Gourmand</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="primary-button">
+              <span class="button-icon">➜</span>
+              <span>Reveal my match</span>
+            </button>
+            <p class="status-text">Instant on-page preview. Data stays in this private demo only.</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="result-card" aria-live="polite" aria-label="Perfume result">
+        <div class="result-header">
+          <div class="result-labels">
+            <div class="result-tag">Your star-aligned scent</div>
+            <h2 id="result-name" class="result-heading">Your signature scent is waiting</h2>
+          </div>
+          <div class="bottle" aria-hidden="true">
+            <div class="bottle-label" id="result-bottle-label">Preview</div>
+          </div>
+        </div>
+
+        <div class="result-body">
+          <p id="result-description" class="result-description">
+            Share your birthday to unlock a curated fragrance pairing. We will recommend a perfume that mirrors the mood of your month.
+          </p>
+
+          <div>
+            <div class="result-meta-label">Submission summary</div>
+            <div id="result-meta" class="result-meta-line">
+              <span class="meta-pill-label">Name · Birthday · Preference</span>
+              <span>— waiting for your details</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="submissions-panel" aria-label="Submission log">
+      <div class="submissions-header">
+        <div>
+          <div class="submissions-title">Live submission log</div>
+          <p class="helper-text">Simulated inline table for export to Excel or Google Sheets.</p>
+        </div>
+        <button id="downloadCsv" type="button" class="chip-button">
+          <span class="chip-icon">⇩</span>
+          <span>Download submissions as CSV</span>
+        </button>
+      </div>
+
+      <div class="submissions-table-wrapper">
+        <table aria-label="Perfume submissions table">
+          <thead>
+            <tr>
+              <th scope="col">Timestamp</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Birthday</th>
+              <th scope="col">Preference</th>
+              <th scope="col">Perfume key</th>
+              <th scope="col">Perfume name</th>
+            </tr>
+          </thead>
+          <tbody id="submissionsBody">
+            <tr class="empty-state-row">
+              <td colspan="7">No submissions yet. Complete the form to see test data appear here.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const perfumeByMonth = [
+      { month: 1, key: "january", name: "Winter Rose Veil", description: "Soft rose petals wrapped in cashmere musk and a whisper of white amber." },
+      { month: 2, key: "february", name: "Blush Evening", description: "A romantic blend of peony, raspberry and warm vanilla woods for candlelit nights." },
+      { month: 3, key: "march", name: "First Bloom Accord", description: "Green mandarin, freesia and dew-kissed petals to mirror the first days of spring." },
+      { month: 4, key: "april", name: "Velvet Petal", description: "Powdery iris, jasmine and sandalwood, elegantly balanced for everyday luxury." },
+      { month: 5, key: "may", name: "Rose Gold Mist", description: "Luminescent rose with sparkling citrus and a sheer musky trail." },
+      { month: 6, key: "june", name: "Sunlit Neroli", description: "Neroli and orange blossom over creamy woods for a golden-hour glow." },
+      { month: 7, key: "july", name: "Amber Horizon", description: "Sun-warmed amber, tonka bean and a hint of sea salt for endless summer nights." },
+      { month: 8, key: "august", name: "Golden Fig", description: "Lush fig, bergamot and cedarwood, as radiant as late summer light." },
+      { month: 9, key: "september", name: "Silk Library", description: "Smoky tea, suede and dried petals for crisp, thoughtful evenings in." },
+      { month: 10, key: "october", name: "Noir Cacao", description: "Dark cacao, patchouli and plum with a soft, addictive sweetness." },
+      { month: 11, key: "november", name: "Cashmere Smoke", description: "Sweet tobacco, vanilla and smooth woods, like a favourite knit on a cool night." },
+      { month: 12, key: "december", name: "Starlit Vanilla", description: "Sparkling citrus over creamy vanilla and cedar for festive, luminous gatherings." },
+    ];
+
+    const form = document.getElementById('scent-form');
+    const birthdayInput = document.getElementById('birthday');
+    const birthdayError = document.getElementById('birthday-error');
+    const nameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const preferenceSelect = document.getElementById('preference');
+
+    const resultName = document.getElementById('result-name');
+    const resultDescription = document.getElementById('result-description');
+    const resultMeta = document.getElementById('result-meta');
+    const bottleLabel = document.getElementById('result-bottle-label');
+
+    const submissionsBody = document.getElementById('submissionsBody');
+    const downloadButton = document.getElementById('downloadCsv');
+
+    const submissions = [];
+
+    function getMonthFromDate(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        const parts = value.split('-');
+        if (parts.length >= 2) {
+          const month = parseInt(parts[1], 10);
+          return Number.isNaN(month) ? null : month;
+        }
+        return null;
+      }
+      return date.getMonth() + 1;
+    }
+
+    function findPerfumeForMonth(month) {
+      return perfumeByMonth.find(p => p.month === month) || null;
+    }
+
+    function formatDate(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const dd = String(date.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function updateResultCard(perfume, data) {
+      if (!perfume) {
+        resultName.textContent = 'We could not find a match for this date.';
+        resultDescription.textContent = 'Please check your birthday and try again. This demo currently matches one perfume per calendar month.';
+        bottleLabel.textContent = 'Preview';
+        resultMeta.innerHTML = '<span class="meta-pill-label">Name · Birthday · Preference</span><span>— waiting for your details</span>';
+        return;
+      }
+
+      resultName.textContent = perfume.name;
+      resultDescription.textContent = perfume.description;
+
+      let metaLine = '';
+      const name = data.fullName || 'Guest';
+      const birthday = data.birthdayDisplay || '—';
+      const preference = data.preference || 'No preference';
+      metaLine += `<span class="meta-pill-label">${name}</span>`;
+      metaLine += `<span>· ${birthday}</span>`;
+      metaLine += `<span>· ${preference}</span>`;
+      resultMeta.innerHTML = metaLine;
+      bottleLabel.textContent = perfume.key ? perfume.key.toUpperCase() : 'Match';
+    }
+
+    function appendSubmissionRow(record) {
+      if (submissionsBody.firstElementChild && submissionsBody.firstElementChild.classList.contains('empty-state-row')) {
+        submissionsBody.innerHTML = '';
+      }
+
+      const tr = document.createElement('tr');
+      const cells = [
+        record.timestamp,
+        record.fullName || 'Guest',
+        record.email || '—',
+        record.birthdayDisplay,
+        record.preference || 'No preference',
+        record.perfumeKey,
+        record.perfumeName,
+      ];
+
+      cells.forEach((value, idx) => {
+        const td = document.createElement('td');
+        if (idx === 0) {
+          td.className = 'timestamp';
+        }
+        if (idx === 4 && value && value !== 'No preference') {
+          const span = document.createElement('span');
+          span.className = 'pill';
+          span.textContent = value;
+          td.appendChild(span);
+        } else {
+          td.textContent = value;
+        }
+        tr.appendChild(td);
+      });
+
+      submissionsBody.insertBefore(tr, submissionsBody.firstChild);
+    }
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      const birthdayValue = birthdayInput.value.trim();
+      if (!birthdayValue) {
+        birthdayError.classList.remove('hidden');
+        birthdayInput.focus();
+        return;
+      }
+      birthdayError.classList.add('hidden');
+
+      const month = getMonthFromDate(birthdayValue);
+      const perfume = findPerfumeForMonth(month);
+
+      const now = new Date();
+      const timestamp = now.toISOString().replace('T', ' ').slice(0, 19);
+
+      const record = {
+        timestamp,
+        fullName: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        birthdayRaw: birthdayValue,
+        birthdayDisplay: formatDate(birthdayValue),
+        preference: preferenceSelect.value,
+        perfumeKey: perfume ? perfume.key : '',
+        perfumeName: perfume ? perfume.name : '',
+        perfumeDescription: perfume ? perfume.description : '',
+      };
+
+      submissions.push(record);
+      updateResultCard(perfume, record);
+      appendSubmissionRow(record);
+
+      const button = event.submitter || form.querySelector('button[type="submit"]');
+      if (button) {
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Matched';
+        setTimeout(() => {
+          button.disabled = false;
+          button.textContent = originalText;
+        }, 1200);
+      }
+    }
+
+    function generateCsv() {
+      if (!submissions.length) {
+        alert('No submissions yet. Complete the form first.');
+        return;
+      }
+
+      const headers = [
+        'timestamp',
+        'name',
+        'email',
+        'birthday',
+        'preference',
+        'perfume_key',
+        'perfume_name',
+        'perfume_description',
+      ];
+
+      const escapeCell = (value) => {
+        if (value == null) return '';
+        const stringValue = String(value);
+        if (/[",
+]/.test(stringValue)) {
+          return '"' + stringValue.replace(/"/g, '""') + '"';
+        }
+        return stringValue;
+      };
+
+      const lines = [];
+      lines.push(headers.join(','));
+
+      submissions.forEach((item) => {
+        const row = [
+          item.timestamp,
+          item.fullName || 'Guest',
+          item.email || '',
+          item.birthdayDisplay,
+          item.preference || '',
+          item.perfumeKey,
+          item.perfumeName,
+          item.perfumeDescription,
+        ].map(escapeCell).join(',');
+        lines.push(row);
+      });
+
+      const csvContent = lines.join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const now = new Date();
+      const timestampSafe = now.toISOString().replace(/[:T]/g, '-').slice(0, 19);
+      link.download = `perfume-submissions-${timestampSafe}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    form.addEventListener('submit', handleSubmit);
+    downloadButton.addEventListener('click', generateCsv);
+  </script>
+</body>
+</html>
